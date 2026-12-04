@@ -1,21 +1,25 @@
 globalThis.GeneratorFunction = function*(){}.constructor
 globalThis.Generator = function*(){}().constructor
 
-TS = new class {
-    constructor() {
-        this.tasks = {
-            0: {
-                data: null,
-                next: 0, 
-                prev: 0 
-            }
+globalThis.TS = new (class TaskScheduler {
+    tasks = {
+        0: {
+            data: null,
+            next: 0, 
+            prev: 0 
         }
-        this.cursor = 0
-        this.nextId = 1
+    }
+    cursor = 0
+    nextId = 1
+
+    #run(gen, ...params){
+        if(typeof gen === "function"){gen = gen(...params)}
+        if(gen.constructor !== Generator){gen = function*(A){return A}(gen)}
+        return gen
     }
 
     add(gen, ...params) {
-        gen = TS.run(gen, ...params)
+        gen = this.#run(gen, ...params)
         let id = this.nextId++
         let next = this.tasks[this.cursor].next
         this.tasks[id] = {
@@ -26,12 +30,6 @@ TS = new class {
         this.tasks[this.cursor].next = id
         this.tasks[next].prev = id
         return id
-    }
-
-    run(gen, ...params){
-        if(typeof gen === "function"){gen = gen(...params)}
-        if(gen.constructor !== Generator){gen = function*(A){return A}(gen)}
-        return gen
     }
 
     del(id) {
@@ -55,6 +53,6 @@ TS = new class {
             if (result.done) this.del(id)
         }
     }
-}
+})
 
 function tick() { TS.tick() }
