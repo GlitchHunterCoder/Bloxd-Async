@@ -1,18 +1,18 @@
-export function sleep(ms) {
+globalThis.sleep = function (ms) {
     return (function* () {
         const start = Date.now()
         while (Date.now() - start < ms) yield
     })()
 }
 
-export function setTimeout(fn, delay, ...params) {
+globalThis.setTimeout = function (fn, delay, ...params) {
     return TS.add((function* () {
         yield* sleep(delay)
         fn(...params)
     })())
 }
 
-export function setInterval(fn, delay, ...params) {
+globalThis.setInterval = function (fn, delay, ...params) {
     return TS.add((function* () {
         while (true) {
             yield* sleep(delay)
@@ -21,6 +21,6 @@ export function setInterval(fn, delay, ...params) {
     })())
 }
 
-export function clearTimeout(id)  { TS.del(id) }
+globalThis.clearTimeout = function (id) { TS.del(id) }
 
-export function clearInterval(id) { TS.del(id) }
+globalThis.clearInterval = function (id) { TS.del(id) }
