@@ -165,7 +165,7 @@ globalThis.Promise = class {
     }
 }
 
-function Async(genFn){
+globalThis.Async = function(genFn){
     let fn = (...args)=>new Promise((res,rej)=>{
         TS.add(function*(){
             try{
